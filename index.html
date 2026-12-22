@@ -40,16 +40,6 @@ button{border:0;border-radius:12px;padding:15px 20px;font-size:17px;font-weight:
   <p>🎄 Не розповідай нікому!</p>
 </div>
 
-<div class="panel">
-<h3>🎁 Хто ще дарує</h3>
-<div id="givers">Завантаження...</div>
-</div>
-
-<div class="panel">
-<h3>🎄 Хто ще отримує</h3>
-<div id="recipients">Завантаження...</div>
-</div>
-
 <div id="status"></div>
 <p class="small">Твій результат зберігається на цьому пристрої.</p>
 </main>
@@ -86,7 +76,7 @@ async function refresh() {
   }
   state = data;
   showNames(state.givers,"givers");
-  showNames(state.recipients,"recipients");
+showNames(state.recipients,"recipients");
   $("status").textContent = "Залишилося учасників: " + state.givers.length;
 }
 
