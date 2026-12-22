@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таємний Санта 🎅</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;min-height:100vh;background:#09251c;color:#f8f2df;font-family:Arial,sans-serif}
+main{max-width:520px;margin:35px auto;padding:30px 20px;border:1px solid #718477;border-radius:26px;background:#142d23;text-align:center}
+h1{color:#f3d58c;font-size:34px}
+p{color:#c6d3c9;line-height:1.6}
+button{border:0;border-radius:12px;padding:15px 20px;font-size:17px;font-weight:bold;cursor:pointer}
+.primary{background:#f3d58c;color:#183025;width:100%;margin:12px 0}
+.name{display:block;width:100%;margin:8px 0;background:#203d30;color:white;border:1px solid #718477;text-align:left}
+.name:active{background:#466b51}
+.panel{padding:16px;margin:18px 0;border:1px solid #52695a;border-radius:15px;text-align:left}
+.panel h3{margin-top:0;color:#f3d58c}
+.result{display:none;margin-top:22px;padding:22px;background:#234b36;border-radius:18px}
+.result strong{display:block;font-size:25px;color:#f3d58c;margin-top:12px}
+#names{display:none;margin-top:18px}
+#status{color:#f3d58c;margin-top:15px}
+.small{font-size:13px;color:#9eafa3}
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:55px">🎅🎁</div>
+<h1>Таємний Санта</h1>
+<p>Обери своє ім’я та дізнайся, кому готуєш подарунок!</p>
+
+<button class="primary" id="open">Обрати себе 🎁</button>
+<div id="names"></div>
+
+<div class="result" id="result">
+  <p>Ти даруєш подарунок:</p>
+  <strong id="recipient"></strong>
+  <p>🎄 Не розповідай нікому!</p>
+</div>
+
+<div class="panel">
+<h3>🎁 Хто ще дарує</h3>
+<div id="givers">Завантаження...</div>
+</div>
+
+<div class="panel">
+<h3>🎄 Хто ще отримує</h3>
+<div id="recipients">Завантаження...</div>
+</div>
+
+<div id="status"></div>
+<p class="small">Твій результат зберігається на цьому пристрої.</p>
+</main>
+
+<script>
+const SUPABASE_URL = "https://bsnydctkgfscftmblajb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ebiyuZY8ula1lvCtVLNHcA_-DT8gdND";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+let state = null;
+
+function showNames(list, target) {
+  const box = $(target);
+  box.replaceChildren();
+  if (!list.length) {
+    box.textContent = "Усі вже обрали.";
+    return;
+  }
+  list.forEach(name => {
+    const row = document.createElement("div");
+    row.textContent = name;
+    box.appendChild(row);
+  });
+}
+
+async function refresh() {
+  $("status").textContent = "Оновлюємо списки...";
+  const {data,error} = await db.rpc("santa_state");
+  if(error) {
+    $("status").textContent = "Помилка завантаження: " + error.message;
+    return;
+  }
+  state = data;
+  showNames(state.givers,"givers");
+  showNames(state.recipients,"recipients");
+  $("status").textContent = "Залишилося учасників: " + state.givers.length;
+}
+
+function renderSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("santa_result"));
+    if(saved && saved.recipient) {
+      $("result").style.display = "block";
+      $("recipient").textContent = saved.recipient;
+      $("open").textContent = "Твій результат 🎁";
+      $("open").disabled = true;
+      $("names").style.display = "none";
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+$("open").addEventListener("click", async () => {
+  if(renderSaved()) return;
+  if(!state) await refresh();
+  if(!state || !state.givers.length) return;
+
+  const box = $("names");
+  box.replaceChildren();
+  box.style.display = "block";
+  $("open").style.display = "none";
+
+  state.givers.forEach(name => {
+    const button = document.createElement("button");
+    button.className = "name";
+    button.textContent = name;
+    button.addEventListener("click", () => draw(name));
+    box.appendChild(button);
+  });
+});
+
+async function draw(name) {
+  $("status").textContent = "Визначаємо твій подарунок...";
+  $("names").style.display = "none";
+
+  const {data,error} = await db.rpc("santa_draw",{
+    p_giver_name:name
+  });
+
+  if(error) {
+    $("status").textContent = "Помилка: " + error.message;
+    $("open").style.display = "block";
+    return;
+  }
+
+  localStorage.setItem("santa_result",JSON.stringify({
+    giver:name,recipient:data
+  }));
+
+  $("recipient").textContent = data;
+  $("result").style.display = "block";
+  $("open").textContent = "Вибір зроблено ✓";
+  $("open").disabled = true;
+  $("open").style.display = "block";
+
+  await refresh();
+  $("status").textContent = "Готово! Твій вибір збережено 🎄";
+}
+
+refresh().then(renderSaved);
+</script>
+</body>
+</html>
