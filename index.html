@@ -16,27 +16,23 @@
 body {
   margin: 0;
   min-height: 100vh;
+  padding: 20px 14px 40px;
   font-family: Arial, sans-serif;
   color: #fff;
-  background:
-    radial-gradient(circle at 15% 15%, #ffffff22 2px, transparent 3px),
-    radial-gradient(circle at 80% 30%, #ffffff22 2px, transparent 3px),
-    linear-gradient(145deg, #082f24, #0d5135, #082b22);
-  background-size: 80px 80px, 110px 110px, cover;
-  padding: 25px 14px 45px;
+  background: linear-gradient(145deg, #062f24, #11613c, #082d22);
+  overflow-x: hidden;
 }
 
-.snow {
+.snowflake {
   position: fixed;
-  top: -20px;
-  color: white;
-  font-size: 18px;
-  animation: fall linear infinite;
-  pointer-events: none;
+  top: -25px;
   z-index: 0;
+  color: white;
+  pointer-events: none;
+  animation: snowfall linear forwards;
 }
 
-@keyframes fall {
+@keyframes snowfall {
   to {
     transform: translateY(110vh) rotate(360deg);
   }
@@ -46,71 +42,69 @@ body {
   position: relative;
   z-index: 1;
   max-width: 470px;
-  margin: 20px auto;
-  padding: 25px 20px;
+  margin: 15px auto;
+  padding: 24px 18px;
   background: #fffdf5;
-  color: #24352b;
-  border-radius: 22px;
-  box-shadow: 0 12px 40px #0005;
+  color: #26382d;
   border: 3px solid #d5ad55;
+  border-radius: 22px;
+  box-shadow: 0 12px 35px #0005;
 }
 
-.header {
+header {
   text-align: center;
 }
 
-.emoji {
+.tree {
   font-size: 55px;
-  margin-bottom: 5px;
 }
 
 h1 {
-  margin: 5px 0;
+  margin: 8px 0;
   color: #a51f2b;
-  font-size: 31px;
+  font-size: 32px;
 }
 
 .subtitle {
   color: #667368;
-  font-size: 14px;
   line-height: 1.5;
-  margin-bottom: 25px;
+  font-size: 14px;
 }
 
-.garland {
+.lights {
   text-align: center;
-  font-size: 19px;
+  margin: 17px 0;
   letter-spacing: 5px;
-  margin: 15px 0;
 }
 
 .section-title {
   color: #17653e;
-  font-size: 20px;
-  margin: 20px 0 12px;
   text-align: center;
+  font-size: 21px;
+  margin: 20px 0 15px;
+}
+
+.names {
+  display: grid;
+  gap: 9px;
 }
 
 .name-button {
-  display: block;
   width: 100%;
   padding: 15px;
-  margin: 9px 0;
-  border: 1px solid #d9e3d8;
+  border: 1px solid #d8e3d8;
   border-radius: 12px;
-  background: #f4f8f2;
-  color: #254331;
+  background: #f3f8f1;
+  color: #24432f;
   font-size: 16px;
-  font-weight: 600;
-  text-align: center;
+  font-weight: bold;
   cursor: pointer;
   transition: .2s;
 }
 
 .name-button:hover {
-  background: #e4f0e2;
-  border-color: #1d7849;
-  transform: translateY(-2px);
+  background: #e2efe0;
+  border-color: #17653e;
 }
 
 .panel {
@@ -132,69 +126,66 @@ h1 {
 }
 
 .action-button {
-  padding: 14px 28px;
-  margin: 7px;
   border: none;
   border-radius: 12px;
+  padding: 14px 25px;
+  margin: 7px;
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
 }
 
-.yes {
+.yes-button {
   background: #176b3a;
   color: white;
 }
 
-.no {
-  background: #e7e7e7;
+.no-button {
+  background: #e8e8e8;
   color: #333;
 }
 
-.yes:disabled {
+.action-button:disabled {
   opacity: .6;
   cursor: wait;
 }
 
 .result-box {
+  margin: 20px 0;
+  padding: 22px 10px;
   background: #f0f7ed;
   border: 2px dashed #c7a34e;
   border-radius: 15px;
-  padding: 22px 10px;
-  margin-top: 20px;
 }
 
 .result-name {
   font-size: 25px;
   font-weight: bold;
   color: #176b3a;
-  margin: 12px 0;
   overflow-wrap: anywhere;
 }
 
 .message {
   text-align: center;
-  margin-top: 15px;
   color: #a51f2b;
   font-size: 14px;
+  margin-top: 15px;
   overflow-wrap: anywhere;
 }
 
 .loading {
   text-align: center;
   color: #667368;
-  padding: 20px 0;
+  padding: 20px;
 }
 
 .footer {
+  position: relative;
+  z-index: 1;
   text-align: center;
-  color: #e8e8d8;
+  color: #f4f0dc;
   font-size: 12px;
-  margin-top: 25px;
-}
-
-.hidden {
-  display: none !important;
+  margin-top: 20px;
 }
 </style>
 </head>
@@ -203,52 +194,64 @@ h1 {
 
 <div class="container">
 
-  <div class="header">
-    <div class="emoji">🎅🎄</div>
+  <header>
+    <div class="tree">🎅🎄</div>
     <h1>Secret Santa</h1>
-    <div class="garland">🔴 🟡 🟢 🔴 🟡 🟢</div>
+    <div class="lights">🔴 🟡 🟢 🔴 🟡 🟢</div>
     <p class="subtitle">
-      Свято наближається!<br>
-      Обери своє ім’я та дізнайся, кому готувати подарунок.
+      Різдво вже близько!<br>
+      Обери своє ім'я та дізнайся, кому готувати подарунок.
     </p>
-  </div>
+  </header>
 
   <div id="listPanel">
     <h2 class="section-title">🎁 Хто ще дарує?</h2>
-    <div id="givers" class="loading">Завантажуємо учасників...</div>
+    <div id="names" class="loading">
+      Завантаження учасників...
+    </div>
   </div>
 
   <div id="confirmPanel" class="panel">
-    <div class="emoji">🤔</div>
+    <div class="tree">🤔</div>
     <h2>Це ти?</h2>
     <div id="selectedName" class="selected-name"></div>
-    <p>Переконайся, що обрав своє ім’я.</p>
+    <p>Підтверди, що це твоє ім'я.</p>
 
-    <button class="action-button yes" id="yesButton" onclick="confirmName()">
+    <button
+      class="action-button yes-button"
+      id="yesButton"
+      onclick="confirmName()">
       Так, це я!
     </button>
 
-    <button class="action-button no" onclick="cancelName()">
+    <button
+      class="action-button no-button"
+      onclick="goBack()">
       Ні, назад
     </button>
   </div>
 
   <div id="resultPanel" class="panel">
-    <div class="emoji">🎁</div>
+    <div class="tree">🎁</div>
     <h2>Твій Таємний Санта!</h2>
-    <p>Цього року ти готуєш подарунок для:</p>
+    <p>Ти готуєш подарунок для:</p>
 
     <div class="result-box">
-      <div class="result-name" id="result"></div>
+      <div id="result" class="result-name"></div>
     </div>
 
     <p>🤫 Нікому не розповідай!</p>
-    <p>Нехай це буде справжній сюрприз 🎄</p>
+
+    <button
+      class="action-button no-button"
+      onclick="backToList()">
+      До списку учасників
+    </button>
   </div>
 
   <div id="message" class="message"></div>
 
-  <div class="garland">✨ 🎄 ✨</div>
+  <div class="lights">✨ 🎄 ✨</div>
 
 </div>
 
@@ -257,8 +260,11 @@ h1 {
 </div>
 
 <script>
-const SUPABASE_URL = "https://bsnydctkgfscftmblajb.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ebiyuZY8ula1lvCtVLNHcA_-DT8gdND";
+const SUPABASE_URL =
+  "https://bsnydctkgfscftmblajb.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_ebiyuZY8ula1lvCtVLNHcA_-DT8gdND";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -272,16 +278,21 @@ function showError(message) {
   document.getElementById("message").textContent = message;
 }
 
-function getStateObject(data) {
-  if (Array.isArray(data)) {
-    return data[0] || {};
-  }
-  return data || {};
+function showPanel(panel) {
+  document.getElementById("listPanel").style.display =
+    panel === "list" ? "block" : "none";
+
+  document.getElementById("confirmPanel").style.display =
+    panel === "confirm" ? "block" : "none";
+
+  document.getElementById("resultPanel").style.display =
+    panel === "result" ? "block" : "none";
 }
 
 async function loadGivers() {
-  const container = document.getElementById("givers");
-  container.textContent = "Завантажуємо учасників...";
+  const container = document.getElementById("names");
+
+  container.textContent = "Завантаження учасників...";
 
   const { data, error } = await db.rpc("santa_state");
 
@@ -291,23 +302,30 @@ async function loadGivers() {
     return;
   }
 
-  const state = getStateObject(data);
-  const names = state.givers;
+  let state = data;
+
+  if (Array.isArray(state)) {
+    state = state[0] || {};
+  }
+
+  const names = state && state.givers;
 
   if (!Array.isArray(names)) {
-    container.textContent = "Не вдалося отримати список учасників.";
+    container.textContent = "Помилка списку учасників.";
     return;
   }
 
   container.innerHTML = "";
 
   if (names.length === 0) {
-    container.textContent = "Усі вже обрали свої подарунки! 🎄";
+    container.textContent =
+      "Усі вже відкрили свої подарунки! 🎄";
     return;
   }
 
   names.forEach(function(name) {
     const button = document.createElement("button");
+
     button.className = "name-button";
     button.textContent = "🎄 " + name;
 
@@ -324,30 +342,42 @@ function selectName(name) {
 
   selectedName = name;
 
-  document.getElementById("listPanel").style.display = "none";
-  document.getElementById("confirmPanel").style.display = "block";
   document.getElementById("selectedName").textContent = name;
-  document.getElementById("message").textContent = "";
+
+  showError("");
+  showPanel("confirm");
 }
 
-function cancelName() {
+function goBack() {
   if (busy) return;
 
   selectedName = "";
 
-  document.getElementById("confirmPanel").style.display = "none";
-  document.getElementById("listPanel").style.display = "block";
+  showError("");
+  showPanel("list");
+}
+
+async function backToList() {
+  if (busy) return;
+
+  selectedName = "";
+
+  showPanel("list");
+  showError("");
+
+  await loadGivers();
 }
 
 function extractRecipient(data) {
   if (typeof data === "string") {
-    return data;
+    return data.trim();
   }
 
   if (Array.isArray(data)) {
     if (data.length === 1) {
       return extractRecipient(data[0]);
     }
+
     return "";
   }
 
@@ -361,9 +391,16 @@ function extractRecipient(data) {
     ];
 
     for (const key of keys) {
-      if (typeof data[key] === "string") {
-        return data[key];
+      if (
+        typeof data[key] === "string" &&
+        data[key].trim()
+      ) {
+        return data[key].trim();
       }
+    }
+
+    if (data.data) {
+      return extractRecipient(data.data);
     }
   }
 
@@ -376,10 +413,11 @@ async function confirmName() {
   busy = true;
 
   const name = selectedName;
-  const yesButton = document.getElementById("yesButton");
+  const button = document.getElementById("yesButton");
 
-  yesButton.disabled = true;
-  yesButton.textContent = "Зачекай...";
+  button.disabled = true;
+  button.textContent = "Зачекай...";
+
   showError("");
 
   try {
@@ -395,34 +433,43 @@ async function confirmName() {
     const recipient = extractRecipient(data);
 
     if (!recipient) {
-      showError("Не вдалося прочитати результат. Звернись до організатора.");
+      showError(
+        "Не вдалося прочитати результат. " +
+        "Потрібно перевірити відповідь сервера."
+      );
       return;
     }
 
-    document.getElementById("confirmPanel").style.display = "none";
-    document.getElementById("resultPanel").style.display = "block";
-    document.getElementById("result").textContent = recipient;
+    document.getElementById("result").textContent =
+      recipient;
+
+    showPanel("result");
 
     selectedName = "";
 
+    // Оновлюємо список після успішного відкриття.
+    // Список береться із сервера, а не з пам'яті браузера.
     await loadGivers();
 
   } catch (error) {
-    showError("Сталася помилка. Спробуй ще раз.");
+    showError("Помилка з'єднання. Спробуй ще раз.");
   } finally {
     busy = false;
-    yesButton.disabled = false;
-    yesButton.textContent = "Так, це я!";
+    button.disabled = false;
+    button.textContent = "Так, це я!";
   }
 }
 
 function createSnow() {
   const snow = document.createElement("div");
-  snow.className = "snow";
+
+  snow.className = "snowflake";
   snow.textContent = "❄";
   snow.style.left = Math.random() * 100 + "vw";
+  snow.style.fontSize = (10 + Math.random() * 14) + "px";
+  snow.style.opacity = 0.3 + Math.random() * 0.7;
   snow.style.animationDuration = (5 + Math.random() * 7) + "s";
-  snow.style.opacity = Math.random() * 0.7 + 0.3;
+
   document.body.appendChild(snow);
 
   setTimeout(function() {
