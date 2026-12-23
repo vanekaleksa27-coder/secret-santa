@@ -3,146 +3,437 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Таємний Санта 🎅</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Santa 🎅</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:24px 16px;min-height:100vh;background:#09251c;color:#f8f2df;font-family:Arial,sans-serif}
-main{max-width:520px;margin:35px auto;padding:30px 20px;border:1px solid #718477;border-radius:26px;background:#142d23;text-align:center}
-h1{color:#f3d58c;font-size:34px}
-p{color:#c6d3c9;line-height:1.6}
-button{border:0;border-radius:12px;padding:15px 20px;font-size:17px;font-weight:bold;cursor:pointer}
-.primary{background:#f3d58c;color:#183025;width:100%;margin:12px 0}
-.name{display:block;width:100%;margin:8px 0;background:#203d30;color:white;border:1px solid #718477;text-align:left}
-.name:active{background:#466b51}
-.panel{padding:16px;margin:18px 0;border:1px solid #52695a;border-radius:15px;text-align:left}
-.panel h3{margin-top:0;color:#f3d58c}
-.result{display:none;margin-top:22px;padding:22px;background:#234b36;border-radius:18px}
-.result strong{display:block;font-size:25px;color:#f3d58c;margin-top:12px}
-#names{display:none;margin-top:18px}
-#status{color:#f3d58c;margin-top:15px}
-.small{font-size:13px;color:#9eafa3}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: #fff;
+  background:
+    radial-gradient(circle at 15% 15%, #ffffff22 2px, transparent 3px),
+    radial-gradient(circle at 80% 30%, #ffffff22 2px, transparent 3px),
+    linear-gradient(145deg, #082f24, #0d5135, #082b22);
+  background-size: 80px 80px, 110px 110px, cover;
+  padding: 25px 14px 45px;
+}
+
+.snow {
+  position: fixed;
+  top: -20px;
+  color: white;
+  font-size: 18px;
+  animation: fall linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 470px;
+  margin: 20px auto;
+  padding: 25px 20px;
+  background: #fffdf5;
+  color: #24352b;
+  border-radius: 22px;
+  box-shadow: 0 12px 40px #0005;
+  border: 3px solid #d5ad55;
+}
+
+.header {
+  text-align: center;
+}
+
+.emoji {
+  font-size: 55px;
+  margin-bottom: 5px;
+}
+
+h1 {
+  margin: 5px 0;
+  color: #a51f2b;
+  font-size: 31px;
+}
+
+.subtitle {
+  color: #667368;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+.garland {
+  text-align: center;
+  font-size: 19px;
+  letter-spacing: 5px;
+  margin: 15px 0;
+}
+
+.section-title {
+  color: #17653e;
+  font-size: 20px;
+  margin: 20px 0 12px;
+  text-align: center;
+}
+
+.name-button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 9px 0;
+  border: 1px solid #d9e3d8;
+  border-radius: 12px;
+  background: #f4f8f2;
+  color: #254331;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.name-button:hover {
+  background: #e4f0e2;
+  border-color: #1d7849;
+  transform: translateY(-2px);
+}
+
+.panel {
+  display: none;
+  text-align: center;
+  padding: 20px 5px;
+}
+
+.panel h2 {
+  color: #a51f2b;
+  font-size: 24px;
+}
+
+.selected-name {
+  font-size: 22px;
+  font-weight: bold;
+  color: #17653e;
+  margin: 20px 0;
+}
+
+.action-button {
+  padding: 14px 28px;
+  margin: 7px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.yes {
+  background: #176b3a;
+  color: white;
+}
+
+.no {
+  background: #e7e7e7;
+  color: #333;
+}
+
+.yes:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.result-box {
+  background: #f0f7ed;
+  border: 2px dashed #c7a34e;
+  border-radius: 15px;
+  padding: 22px 10px;
+  margin-top: 20px;
+}
+
+.result-name {
+  font-size: 25px;
+  font-weight: bold;
+  color: #176b3a;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  text-align: center;
+  margin-top: 15px;
+  color: #a51f2b;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.loading {
+  text-align: center;
+  color: #667368;
+  padding: 20px 0;
+}
+
+.footer {
+  text-align: center;
+  color: #e8e8d8;
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+.hidden {
+  display: none !important;
+}
 </style>
 </head>
+
 <body>
-<main>
-<div style="font-size:55px">🎅🎁</div>
-<h1>Таємний Санта</h1>
-<p>Обери своє ім’я та дізнайся, кому готуєш подарунок!</p>
 
-<button class="primary" id="open">Обрати себе 🎁</button>
-<div id="names"></div>
+<div class="container">
 
-<div class="result" id="result">
-  <p>Ти даруєш подарунок:</p>
-  <strong id="recipient"></strong>
-  <p>🎄 Не розповідай нікому!</p>
+  <div class="header">
+    <div class="emoji">🎅🎄</div>
+    <h1>Secret Santa</h1>
+    <div class="garland">🔴 🟡 🟢 🔴 🟡 🟢</div>
+    <p class="subtitle">
+      Свято наближається!<br>
+      Обери своє ім’я та дізнайся, кому готувати подарунок.
+    </p>
+  </div>
+
+  <div id="listPanel">
+    <h2 class="section-title">🎁 Хто ще дарує?</h2>
+    <div id="givers" class="loading">Завантажуємо учасників...</div>
+  </div>
+
+  <div id="confirmPanel" class="panel">
+    <div class="emoji">🤔</div>
+    <h2>Це ти?</h2>
+    <div id="selectedName" class="selected-name"></div>
+    <p>Переконайся, що обрав своє ім’я.</p>
+
+    <button class="action-button yes" id="yesButton" onclick="confirmName()">
+      Так, це я!
+    </button>
+
+    <button class="action-button no" onclick="cancelName()">
+      Ні, назад
+    </button>
+  </div>
+
+  <div id="resultPanel" class="panel">
+    <div class="emoji">🎁</div>
+    <h2>Твій Таємний Санта!</h2>
+    <p>Цього року ти готуєш подарунок для:</p>
+
+    <div class="result-box">
+      <div class="result-name" id="result"></div>
+    </div>
+
+    <p>🤫 Нікому не розповідай!</p>
+    <p>Нехай це буде справжній сюрприз 🎄</p>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <div class="garland">✨ 🎄 ✨</div>
+
 </div>
 
-<div id="status"></div>
-<p class="small">Твій результат зберігається на цьому пристрої.</p>
-</main>
+<div class="footer">
+  Merry Christmas & Happy New Year ❤️
+</div>
 
 <script>
 const SUPABASE_URL = "https://bsnydctkgfscftmblajb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ebiyuZY8ula1lvCtVLNHcA_-DT8gdND";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $ = id => document.getElementById(id);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-let state = null;
+let selectedName = "";
+let busy = false;
 
-function showNames(list, target) {
-  const box = $(target);
-  box.replaceChildren();
-  if (!list.length) {
-    box.textContent = "Усі вже обрали.";
+function showError(message) {
+  document.getElementById("message").textContent = message;
+}
+
+function getStateObject(data) {
+  if (Array.isArray(data)) {
+    return data[0] || {};
+  }
+  return data || {};
+}
+
+async function loadGivers() {
+  const container = document.getElementById("givers");
+  container.textContent = "Завантажуємо учасників...";
+
+  const { data, error } = await db.rpc("santa_state");
+
+  if (error) {
+    container.textContent = "Не вдалося завантажити список.";
+    showError(error.message);
     return;
   }
-  list.forEach(name => {
-    const row = document.createElement("div");
-    row.textContent = name;
-    box.appendChild(row);
-  });
-}
 
-async function refresh() {
-  $("status").textContent = "Оновлюємо списки...";
-  const {data,error} = await db.rpc("santa_state");
-  if(error) {
-    $("status").textContent = "Помилка завантаження: " + error.message;
+  const state = getStateObject(data);
+  const names = state.givers;
+
+  if (!Array.isArray(names)) {
+    container.textContent = "Не вдалося отримати список учасників.";
     return;
   }
-  state = data;
-  showNames(state.givers,"givers");
-showNames(state.recipients,"recipients");
-  $("status").textContent = "Залишилося учасників: " + state.givers.length;
-}
 
-function renderSaved() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("santa_result"));
-    if(saved && saved.recipient) {
-      $("result").style.display = "block";
-      $("recipient").textContent = saved.recipient;
-      $("open").textContent = "Твій результат 🎁";
-      $("open").disabled = true;
-      $("names").style.display = "none";
-      return true;
-    }
-  } catch(e) {}
-  return false;
-}
+  container.innerHTML = "";
 
-$("open").addEventListener("click", async () => {
-  if(renderSaved()) return;
-  if(!state) await refresh();
-  if(!state || !state.givers.length) return;
+  if (names.length === 0) {
+    container.textContent = "Усі вже обрали свої подарунки! 🎄";
+    return;
+  }
 
-  const box = $("names");
-  box.replaceChildren();
-  box.style.display = "block";
-  $("open").style.display = "none";
-
-  state.givers.forEach(name => {
+  names.forEach(function(name) {
     const button = document.createElement("button");
-    button.className = "name";
-    button.textContent = name;
-    button.addEventListener("click", () => draw(name));
-    box.appendChild(button);
+    button.className = "name-button";
+    button.textContent = "🎄 " + name;
+
+    button.onclick = function() {
+      selectName(name);
+    };
+
+    container.appendChild(button);
   });
-});
-
-async function draw(name) {
-  $("status").textContent = "Визначаємо твій подарунок...";
-  $("names").style.display = "none";
-
-  const {data,error} = await db.rpc("santa_draw",{
-    p_giver_name:name
-  });
-
-  if(error) {
-    $("status").textContent = "Помилка: " + error.message;
-    $("open").style.display = "block";
-    return;
-  }
-
-  localStorage.setItem("santa_result",JSON.stringify({
-    giver:name,recipient:data
-  }));
-
-  $("recipient").textContent = data;
-  $("result").style.display = "block";
-  $("open").textContent = "Вибір зроблено ✓";
-  $("open").disabled = true;
-  $("open").style.display = "block";
-
-  await refresh();
-  $("status").textContent = "Готово! Твій вибір збережено 🎄";
 }
 
-refresh().then(renderSaved);
+function selectName(name) {
+  if (busy) return;
+
+  selectedName = name;
+
+  document.getElementById("listPanel").style.display = "none";
+  document.getElementById("confirmPanel").style.display = "block";
+  document.getElementById("selectedName").textContent = name;
+  document.getElementById("message").textContent = "";
+}
+
+function cancelName() {
+  if (busy) return;
+
+  selectedName = "";
+
+  document.getElementById("confirmPanel").style.display = "none";
+  document.getElementById("listPanel").style.display = "block";
+}
+
+function extractRecipient(data) {
+  if (typeof data === "string") {
+    return data;
+  }
+
+  if (Array.isArray(data)) {
+    if (data.length === 1) {
+      return extractRecipient(data[0]);
+    }
+    return "";
+  }
+
+  if (data && typeof data === "object") {
+    const keys = [
+      "recipient_name",
+      "recipient",
+      "recipientName",
+      "result",
+      "name"
+    ];
+
+    for (const key of keys) {
+      if (typeof data[key] === "string") {
+        return data[key];
+      }
+    }
+  }
+
+  return "";
+}
+
+async function confirmName() {
+  if (!selectedName || busy) return;
+
+  busy = true;
+
+  const name = selectedName;
+  const yesButton = document.getElementById("yesButton");
+
+  yesButton.disabled = true;
+  yesButton.textContent = "Зачекай...";
+  showError("");
+
+  try {
+    const { data, error } = await db.rpc("santa_draw", {
+      p_giver_name: name
+    });
+
+    if (error) {
+      showError("Помилка: " + error.message);
+      return;
+    }
+
+    const recipient = extractRecipient(data);
+
+    if (!recipient) {
+      showError("Не вдалося прочитати результат. Звернись до організатора.");
+      return;
+    }
+
+    document.getElementById("confirmPanel").style.display = "none";
+    document.getElementById("resultPanel").style.display = "block";
+    document.getElementById("result").textContent = recipient;
+
+    selectedName = "";
+
+    await loadGivers();
+
+  } catch (error) {
+    showError("Сталася помилка. Спробуй ще раз.");
+  } finally {
+    busy = false;
+    yesButton.disabled = false;
+    yesButton.textContent = "Так, це я!";
+  }
+}
+
+function createSnow() {
+  const snow = document.createElement("div");
+  snow.className = "snow";
+  snow.textContent = "❄";
+  snow.style.left = Math.random() * 100 + "vw";
+  snow.style.animationDuration = (5 + Math.random() * 7) + "s";
+  snow.style.opacity = Math.random() * 0.7 + 0.3;
+  document.body.appendChild(snow);
+
+  setTimeout(function() {
+    snow.remove();
+  }, 13000);
+}
+
+setInterval(createSnow, 500);
+
+loadGivers();
 </script>
+
 </body>
 </html>
